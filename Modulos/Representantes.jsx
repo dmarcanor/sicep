@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import DataTable from "react-data-table-component";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -28,6 +28,10 @@ export default function Representantes() {
   const { executeWithPin, PinModalWrapper } = usePinAction();
   const [toast, setToast] = useState({ mensaje: "", tipo: "success", visible: false });
   const [confirmarModal, setConfirmarModal] = useState({ abierto: false, titulo: "", mensaje: "", tipo: "info", action: null });
+  const [advertenciaCedula, setAdvertenciaCedula] = useState("");
+  const [advertenciaDuplicado, setAdvertenciaDuplicado] = useState("");
+  const timeoutCedulaRef = useRef(null);
+  const timeoutDuplicadoRef = useRef(null);
 
   const [form, setForm] = useState({
     cedula: "",
@@ -40,11 +44,16 @@ export default function Representantes() {
     lugar_trabajo: "",
   });
 
+  useEffect(() => {
+    return () => {
+      if (timeoutCedulaRef.current) clearTimeout(timeoutCedulaRef.current);
+      if (timeoutDuplicadoRef.current) clearTimeout(timeoutDuplicadoRef.current);
+    };
+  }, []);
 
   const cargarRepresentantes = async (search = busqueda) => {
     try {
       setCargando(true);
-      // El filtrado lo hace la API, igual que en NNA y Expedientes.
       const data = await api.getRepresentantes(search.trim() ? { search: search.trim() } : {});
       setRepresentantes(data);
     } catch (error) {
@@ -63,13 +72,68 @@ export default function Representantes() {
   const representantesFiltrados = representantes;
 
   const validarCedula = (cedula) => {
+    if (!cedula) return true; // Cédula opcional
     const regex = /^[VE]-?\d{6,8}$/i;
     return regex.test(cedula);
+  };
+
+  // Verificación de cédula en tiempo real
+  const verificarCedulaEnTiempoReal = async (cedula) => {
+    if (!cedula.trim() || !validarCedula(cedula)) {
+      setAdvertenciaCedula("");
+      return;
+    }
+
+    try {
+      const resultado = await api.buscarRepresentantePorCedula(cedula);
+      if (resultado.existe) {
+        const existente = resultado.representante;
+        if (representanteSeleccionado && existente.id === representanteSeleccionado.id) {
+          setAdvertenciaCedula("");
+          return;
+        }
+        setAdvertenciaCedula(
+          `⚠️ Esta cédula ya está registrada a nombre de ${existente.nombres} ${existente.apellidos}${existente.codigo_interno ? ` (${existente.codigo_interno})` : ""}.`
+        );
+      } else {
+        setAdvertenciaCedula("");
+      }
+    } catch {
+      setAdvertenciaCedula("");
+    }
+  };
+
+  // Verificación de duplicados por nombre + cédula
+  const verificarDuplicado = async () => {
+    if (!form.nombres.trim() || !form.apellidos.trim()) return;
+
+    try {
+      const resultado = await api.verificarDuplicadoRepresentante({
+        nombres: form.nombres.trim(),
+        apellidos: form.apellidos.trim(),
+        cedula: form.cedula.trim() || null,
+        exclude_id: representanteSeleccionado?.id,
+      });
+
+      if (resultado.existe) {
+        const existente = resultado.representante;
+        setAdvertenciaDuplicado(
+          `⚠️ Ya existe un registro con estos datos: ${existente.codigo_interno} - ${existente.nombres} ${existente.apellidos}` +
+          (existente.cedula ? ` (Cédula: ${existente.cedula})` : "") +
+          `. Considere usar el registro existente.`
+        );
+      } else {
+        setAdvertenciaDuplicado("");
+      }
+    } catch {
+      setAdvertenciaDuplicado("");
+    }
   };
 
   const validar = () => {
     const nuevosErrores = {};
 
+    // Cédula es obligatoria, pero si se ingresa debe ser válida y única
     if (!form.cedula.trim()) {
       nuevosErrores.cedula = "La cédula es obligatoria";
     } else if (!validarCedula(form.cedula)) {
@@ -102,7 +166,8 @@ export default function Representantes() {
   // Se exporta lo que hay en pantalla, con el filtro de búsqueda ya aplicado.
   const filasExportables = () =>
     representantesFiltrados.map((r) => ({
-      Cedula: r.cedula,
+      "Código Interno": r.codigo_interno,
+      Cedula: r.cedula || "",
       Nombres: r.nombres,
       Apellidos: r.apellidos,
       Telefono: r.telefono || "",
@@ -127,8 +192,9 @@ export default function Representantes() {
 
     autoTable(doc, {
       startY: inicioY,
-      head: [["Cédula", "Nombres", "Apellidos", "Teléfono", "Email", "Expedientes"]],
+      head: [["Código", "Cédula", "Nombres", "Apellidos", "Teléfono", "Email", "Expedientes"]],
       body: filasExportables().map((r) => [
+        r["Código Interno"],
         r.Cedula,
         r.Nombres,
         r.Apellidos,
@@ -137,7 +203,7 @@ export default function Representantes() {
         r.Expedientes,
       ]),
       styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillColor: [24, 48, 78] },
+      headStyles: { fillColor: [184, 212, 232] },
     });
 
     pieDePaginaPDF(doc);
@@ -159,6 +225,8 @@ export default function Representantes() {
     setRepresentanteSeleccionado(null);
     setErrores({});
     setMostrarModal(true);
+    setAdvertenciaCedula("");
+    setAdvertenciaDuplicado("");
   };
 
   const abrirEdicion = (item) => {
@@ -175,14 +243,14 @@ export default function Representantes() {
     setRepresentanteSeleccionado(item);
     setErrores({});
     setMostrarModal(true);
+    setAdvertenciaCedula("");
+    setAdvertenciaDuplicado("");
   };
 
   const abrirDetalle = async (item) => {
     setRepresentanteSeleccionado(item);
     setMostrarDetalle(true);
 
-    // El listado solo trae el conteo; los expedientes asociados vienen del
-    // detalle, así que se pide aparte para poder mostrarlos.
     try {
       setRepresentanteSeleccionado(await api.getRepresentante(item.id));
     } catch (error) {
@@ -239,9 +307,8 @@ export default function Representantes() {
     return <div className="modulo">Cargando representantes...</div>;
   }
 
-  // Mismo componente de tabla que NNA: aporta paginación y ordenación, que
-  // faltaban aquí y se notaban al crecer el listado.
   const columnas = [
+    { name: "Código", selector: (r) => r.codigo_interno, sortable: true, width: "130px" },
     { name: "Cédula", selector: (r) => r.cedula, sortable: true, width: "140px" },
     { name: "Nombres", selector: (r) => r.nombres, sortable: true },
     { name: "Apellidos", selector: (r) => r.apellidos, sortable: true },
@@ -281,7 +348,7 @@ export default function Representantes() {
       <div className="toolbar">
         <input
           type="text"
-          placeholder="Buscar por nombre, apellido o cédula..."
+          placeholder="Buscar por código, nombre, apellido o cédula..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           className="inputBusqueda"
@@ -309,7 +376,7 @@ export default function Representantes() {
             <div className="expedientes-modal-header">
               <div>
                 <span className="expedientes-badge">Registro de representante</span>
-                <h3>{representanteSeleccionado ? "Editar Representante" : "Nuevo Representante"}</h3>
+                <h3>{representanteSeleccionado ? `Editar ${representanteSeleccionado.nombres} ${representanteSeleccionado.apellidos}` : "Nuevo Representante"}</h3>
                 <p>
                   Datos del representante legal. Los campos marcados con <b>*</b>{" "}
                   son obligatorios.
@@ -322,6 +389,33 @@ export default function Representantes() {
             </div>
 
             <div className="form-nuevo-expediente">
+              {advertenciaDuplicado && (
+                <div style={{
+                  gridColumn: "1 / -1",
+                  padding: "10px 14px",
+                  background: "#fff3cd",
+                  border: "1px solid #ffc107",
+                  borderRadius: "6px",
+                  color: "#856404",
+                  fontSize: "13px",
+                  marginBottom: "8px",
+                }}>
+                  {advertenciaDuplicado}
+                </div>
+              )}
+
+              <Campo
+                label="Código Interno"
+                ayuda="Asignado automáticamente por el sistema"
+              >
+                <input
+                  type="text"
+                  value={representanteSeleccionado?.codigo_interno || "Se generará al guardar"}
+                  disabled
+                  style={{ background: "#f0f0f0", cursor: "not-allowed" }}
+                />
+              </Campo>
+
               <Campo
                 label="Cédula *"
                 ayuda={AYUDAS_REPRESENTANTE.cedula}
@@ -332,9 +426,18 @@ export default function Representantes() {
                   onChange={(valor) => {
                     setForm({ ...form, cedula: valor });
                     setErrores({ ...errores, cedula: "" });
+                    if (timeoutCedulaRef.current) clearTimeout(timeoutCedulaRef.current);
+                    timeoutCedulaRef.current = setTimeout(() => {
+                      verificarCedulaEnTiempoReal(valor);
+                    }, 600);
                   }}
                   className={errores.cedula ? "error" : ""}
                 />
+                {advertenciaCedula && !errores.cedula && (
+                  <small style={{ color: "#856404", display: "block", marginTop: "4px" }}>
+                    {advertenciaCedula}
+                  </small>
+                )}
               </Campo>
 
               <Campo
@@ -349,6 +452,10 @@ export default function Representantes() {
                   onChange={(e) => {
                     setForm({ ...form, nombres: e.target.value.toUpperCase() });
                     setErrores({ ...errores, nombres: "" });
+                    if (timeoutDuplicadoRef.current) clearTimeout(timeoutDuplicadoRef.current);
+                    timeoutDuplicadoRef.current = setTimeout(() => {
+                      if (form.apellidos) verificarDuplicado();
+                    }, 800);
                   }}
                   className={errores.nombres ? "error" : ""}
                 />
@@ -366,6 +473,10 @@ export default function Representantes() {
                   onChange={(e) => {
                     setForm({ ...form, apellidos: e.target.value.toUpperCase() });
                     setErrores({ ...errores, apellidos: "" });
+                    if (timeoutDuplicadoRef.current) clearTimeout(timeoutDuplicadoRef.current);
+                    timeoutDuplicadoRef.current = setTimeout(() => {
+                      if (form.nombres) verificarDuplicado();
+                    }, 800);
                   }}
                   className={errores.apellidos ? "error" : ""}
                 />
@@ -460,7 +571,7 @@ export default function Representantes() {
                   {representanteSeleccionado.nombres}{" "}
                   {representanteSeleccionado.apellidos}
                 </h3>
-                <p>{representanteSeleccionado.cedula}</p>
+                <p>{representanteSeleccionado.codigo_interno}</p>
               </div>
 
               <button className="btn-close" onClick={() => setMostrarDetalle(false)}>
@@ -470,8 +581,12 @@ export default function Representantes() {
 
             <div className="detalle-grid">
               <div>
+                <strong>Código Interno:</strong>
+                <p>{representanteSeleccionado.codigo_interno}</p>
+              </div>
+              <div>
                 <strong>Cédula:</strong>
-                <p>{representanteSeleccionado.cedula}</p>
+                <p>{representanteSeleccionado.cedula || "No registrada"}</p>
               </div>
               <div>
                 <strong>Nombre Completo:</strong>
@@ -507,7 +622,7 @@ export default function Representantes() {
                   <thead>
                     <tr>
                       <th>Código</th>
-                      <th>NNA</th>
+                      <th>Niño/Niña/Adol. (NNA)</th>
                       <th>Fecha</th>
                       <th>Estado</th>
                       <th>Prioridad</th>
