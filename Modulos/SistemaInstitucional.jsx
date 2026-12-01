@@ -3,6 +3,7 @@ import ErrorBoundary from "./ErrorBoundary";
 import Perfil from "./Perfil";
 import Usuarios from "./Usuarios";
 import RecuperarPassword from "./RecuperarPassword";
+import SetupInicial from "../componentes/SetupInicial";
 import "../src/App.css";
 import "./css/PanelPrincipal.css";
 
@@ -159,6 +160,11 @@ function EncabezadoSuperior({
             <span className="chip-dot" />
             {rolVisible}
           </div>
+
+          <div className="header-chip" title="Usuario activo">
+            <span className="chip-dot" />
+            {usuario?.display_name || usuario?.name || "Usuario"}
+          </div>
         </div>
 
         <div className="user-menu-wrap">
@@ -189,6 +195,7 @@ export default function SistemaInstitucional() {
   const [usuario, setUsuario] = useState(null);
   const [vista, setVista] = useState("login");
   const [mostrarRecuperacion, setMostrarRecuperacion] = useState(false);
+  const [mostrarSetup, setMostrarSetup] = useState(false);
 
   const [loginData, setLoginData] = useState({
     user: "",
@@ -196,6 +203,7 @@ export default function SistemaInstitucional() {
   });
   const [loginError, setLoginError] = useState("");
   const [ingresando, setIngresando] = useState(false);
+  const [mostrarClave, setMostrarClave] = useState(false);
 
   // Los módulos visibles los decide el servidor a partir de la matriz de
   // Configuración; el frontend nunca los deduce del rol por su cuenta.
@@ -329,7 +337,14 @@ export default function SistemaInstitucional() {
       setPinConfigurado(data.user.pin_configurado);
       cargarInstitucion();
       setModuloActivo("principal");
-      setVista("app");
+      
+      // Verificar si el usuario necesita completar el setup inicial
+      if (!data.user.setup_completado) {
+        setMostrarSetup(true);
+        setVista("app"); // Cambiar a "app" para que pueda renderizar el SetupInicial
+      } else {
+        setVista("app");
+      }
     } catch (error) {
       // Una cuenta deshabilitada (403) se informa tal cual para que el usuario
       // sepa que debe acudir al administrador; el 401 se mantiene genérico y no
@@ -345,6 +360,21 @@ export default function SistemaInstitucional() {
       setIngresando(false);
     }
   };
+
+  // Mostrar setup inicial si el usuario no lo ha completado
+  // Esta verificación debe ir ANTES de la verificación de vista === "login"
+  if (mostrarSetup) {
+    return (
+      <ErrorBoundary>
+        <SetupInicial
+          onComplete={() => {
+            setMostrarSetup(false);
+            setVista("app");
+          }}
+        />
+      </ErrorBoundary>
+    );
+  }
 
   if (vista === "login") {
     if (mostrarRecuperacion) {
@@ -422,16 +452,37 @@ export default function SistemaInstitucional() {
               />
 
               <label>Clave de acceso</label>
-              <input
-                type="password"
-                placeholder="••••••••••"
-                value={loginData.pass}
-                onChange={(e) => {
-                  setLoginData({ ...loginData, pass: e.target.value });
-                  setLoginError("");
-                }}
-                onKeyDown={(e) => e.key === "Enter" && ingresar()}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  type={mostrarClave ? "text" : "password"}
+                  placeholder="••••••••••"
+                  value={loginData.pass}
+                  onChange={(e) => {
+                    setLoginData({ ...loginData, pass: e.target.value });
+                    setLoginError("");
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && ingresar()}
+                  style={{ width: "100%", paddingRight: "40px" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setMostrarClave(!mostrarClave)}
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "18px",
+                    padding: "4px",
+                  }}
+                  title={mostrarClave ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+                  {mostrarClave ? "🙈" : "👁️"}
+                </button>
+              </div>
 
               {loginError && (
                 <div className="login-error" role="alert">
