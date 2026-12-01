@@ -415,7 +415,7 @@ export default function AsignacionCasosConsejeros() {
               <tr>
                 <th>Caso</th>
                 <th>Expediente</th>
-                <th>Nombre del NNA</th>
+                <th>Niño/Niña/Adol. (NNA)</th>
                 <th>Sector</th>
                 <th>Vulneración</th>
                 <th>Prioridad</th>
@@ -568,7 +568,7 @@ export default function AsignacionCasosConsejeros() {
                 <h4>Datos del caso</h4>
                 <p><span className="detalle-label">Caso</span>{casoSeleccionado.codigo}</p>
                 <p><span className="detalle-label">Expediente</span>{casoSeleccionado.expedienteCodigo}</p>
-                <p><span className="detalle-label">NNA</span>{casoSeleccionado.nombres}</p>
+                <p><span className="detalle-label">NNA (Nombre)</span>{casoSeleccionado.nombres}</p>
                 <p><span className="detalle-label">Vulneración</span>{casoSeleccionado.vulneracion}</p>
                 <p><span className="detalle-label">Asignación actual</span>{casoSeleccionado.asignadoA}</p>
               </div>
@@ -632,7 +632,7 @@ export default function AsignacionCasosConsejeros() {
               <div className="detalle-card">
                 <h4>Información principal</h4>
                 <p><span className="detalle-label">Expediente</span>{casoSeleccionado.expedienteCodigo}</p>
-                <p><span className="detalle-label">NNA</span>{casoSeleccionado.nombres}</p>
+                <p><span className="detalle-label">NNA (Nombre)</span>{casoSeleccionado.nombres}</p>
                 <p><span className="detalle-label">Sector</span>{casoSeleccionado.sector}</p>
                 <p><span className="detalle-label">Vulneración</span>{casoSeleccionado.vulneracion}</p>
                 <p>
