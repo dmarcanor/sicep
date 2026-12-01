@@ -3,6 +3,8 @@ import "./css/Perfil.css";
 import { api } from "../src/api";
 import { usePinAction } from "../src/hooks/usePinAction";
 import { EntradaDigitos, EntradaTelefono } from "../componentes/entradas";
+import PasswordInput from "../componentes/PasswordInput";
+import LeyendaObligatorio from "../componentes/LeyendaObligatorio";
 
 const PREGUNTAS_DISPONIBLES = [
   "¿Cuál es el nombre de tu primera mascota?",
@@ -174,10 +176,16 @@ export default function Perfil({ usuarioBase }) {
 
   const manejarCambio = (e) => {
     const { name, value } = e.target;
+    
+    // Convertir a mayúsculas campos de texto (excepto email y password)
+    let valorTransformado = value;
+    if (name !== 'email' && name !== 'password' && name !== 'phone') {
+      valorTransformado = value.toUpperCase();
+    }
 
     setPerfil((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: valorTransformado,
     }));
   };
 
@@ -228,16 +236,6 @@ export default function Perfil({ usuarioBase }) {
           <h2>Editar Perfil</h2>
           <p>Actualiza la información personal del usuario del sistema.</p>
         </div>
-
-        <div className="perfil-actions-top">
-          <button className="btn-secondary" onClick={resetPerfil}>
-            Restablecer
-          </button>
-
-          <button className="btn-primary" onClick={guardarPerfil}>
-            Guardar cambios
-          </button>
-        </div>
       </div>
 
       
@@ -253,8 +251,7 @@ export default function Perfil({ usuarioBase }) {
         <div className="perfil-grid">
           <div className="campo">
             <label>Contraseña actual <span className="req">*</span></label>
-            <input
-              type="password"
+            <PasswordInput
               value={claves.actual}
               onChange={(e) => setClaves((c) => ({ ...c, actual: e.target.value }))}
               className={errorClave ? "error" : ""}
@@ -263,8 +260,7 @@ export default function Perfil({ usuarioBase }) {
 
           <div className="campo">
             <label>Contraseña nueva <span className="req">*</span></label>
-            <input
-              type="password"
+            <PasswordInput
               value={claves.nueva}
               onChange={(e) => setClaves((c) => ({ ...c, nueva: e.target.value }))}
               className={errorClave ? "error" : ""}
@@ -273,8 +269,7 @@ export default function Perfil({ usuarioBase }) {
 
           <div className="campo">
             <label>Repetir contraseña nueva <span className="req">*</span></label>
-            <input
-              type="password"
+            <PasswordInput
               value={claves.repetir}
               onChange={(e) => setClaves((c) => ({ ...c, repetir: e.target.value }))}
               className={errorClave ? "error" : ""}
@@ -454,13 +449,25 @@ export default function Perfil({ usuarioBase }) {
           </div>
 
           <div className="campo ancho">
-            <label>Correo <span className="req">*</span></label>
+            <label>Correo <span className="req">*</span> <small style={{fontWeight: 'normal', color: '#999'}}>(campo obligatorio)</small></label>
             <input
               name="email"
+              type="email"
               value={perfil.email}
               onChange={manejarCambio}
+              onBlur={(e) => {
+                const valor = e.target.value;
+                if (valor && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+                  setErrores(prev => ({ ...prev, email: 'Formato de correo inválido' }));
+                } else {
+                  setErrores(prev => ({ ...prev, email: null }));
+                }
+              }}
               className={errores.email ? "error" : ""}
             />
+            {errores.email && typeof errores.email === 'string' && (
+              <small style={{ color: '#E05656', fontSize: '11px' }}>{errores.email}</small>
+            )}
           </div>
 
           <div className="campo">
@@ -495,6 +502,16 @@ export default function Perfil({ usuarioBase }) {
           </div>
         </div>
 
+      </div>
+
+      <div className="perfil-actions-bottom">
+        <button className="btn-secondary" onClick={resetPerfil}>
+          Restablecer
+        </button>
+
+        <button className="btn-primary" onClick={guardarPerfil}>
+          Guardar cambios
+        </button>
       </div>
 
       <PinModalWrapper />
