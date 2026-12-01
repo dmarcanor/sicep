@@ -13,8 +13,9 @@ const normalizar = (texto) =>
 
 const MAX_VISIBLES = 50;
 
+// Documento de identidad es opcional: muchos NNA pequeños no tienen cédula propia.
 export const CAMPOS_NNA = [
-  { name: "documento_identidad", label: "Documento", required: true, tipo: "documento" },
+  { name: "documento_identidad", label: "Documento (opcional)", required: false, tipo: "documento" },
   { name: "nombres", label: "Nombres", required: true, maxLength: LIMITES.nombres },
   { name: "apellidos", label: "Apellidos", required: true, maxLength: LIMITES.apellidos },
   { name: "fecha_nacimiento", label: "Fecha de nacimiento", tipo: "fecha", required: true },
@@ -22,6 +23,7 @@ export const CAMPOS_NNA = [
   { name: "lugar_nacimiento", label: "Lugar de nacimiento" },
 ];
 
+// Cédula es obligatoria para representantes
 export const CAMPOS_REPRESENTANTE = [
   { name: "cedula", label: "Cédula", required: true, tipo: "documento" },
   { name: "nombres", label: "Nombres", required: true, maxLength: LIMITES.nombres },
@@ -30,11 +32,21 @@ export const CAMPOS_REPRESENTANTE = [
   { name: "direccion", label: "Dirección" },
 ];
 
-export const etiquetaNna = (nna) =>
-  `${nna.nombres} ${nna.apellidos}${nna.documento_identidad ? ` — ${nna.documento_identidad}` : ""}`;
+// El código interno aparece primero para identificación rápida; el documento queda
+// como referencia adicional.
+export const etiquetaNna = (nna) => {
+  const codigo = nna.codigo_interno ? `${nna.codigo_interno} — ` : "";
+  const nombre = `${nna.nombres} ${nna.apellidos}`;
+  const doc = nna.documento_identidad ? ` — ${nna.documento_identidad}` : "";
+  return `${codigo}${nombre}${doc}`;
+};
 
-export const etiquetaRepresentante = (rep) =>
-  `${rep.nombres} ${rep.apellidos}${rep.cedula ? ` — ${rep.cedula}` : ""}`;
+export const etiquetaRepresentante = (rep) => {
+  const codigo = rep.codigo_interno ? `${rep.codigo_interno} — ` : "";
+  const nombre = `${rep.nombres} ${rep.apellidos}`;
+  const doc = rep.cedula ? ` — ${rep.cedula}` : "";
+  return `${codigo}${nombre}${doc}`;
+};
 
 const vacio = (campos) =>
   campos.reduce((acc, campo) => ({ ...acc, [campo.name]: "" }), {});
@@ -47,6 +59,7 @@ export default function SelectorConAlta({
   getEtiqueta,
   camposAlta = [],
   onCrear,
+  onVerificarDuplicado,
   error = false,
   ayuda = "",
   placeholder = "Seleccione",
@@ -58,11 +71,13 @@ export default function SelectorConAlta({
   const [faltantes, setFaltantes] = useState({});
   const [errorAlta, setErrorAlta] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [advertenciaDuplicado, setAdvertenciaDuplicado] = useState("");
 
   const [consulta, setConsulta] = useState("");
   const [listaAbierta, setListaAbierta] = useState(false);
   const [indiceActivo, setIndiceActivo] = useState(0);
   const contenedorRef = useRef(null);
+  const timeoutDuplicadoRef = useRef(null);
 
   const seleccionada = opciones.find((o) => o.id === value) || null;
 
@@ -102,6 +117,15 @@ export default function SelectorConAlta({
     document.addEventListener("mousedown", alPulsarFuera);
     return () => document.removeEventListener("mousedown", alPulsarFuera);
   }, [listaAbierta]);
+
+  // Limpiar timeout al desmontar
+  useEffect(() => {
+    return () => {
+      if (timeoutDuplicadoRef.current) {
+        clearTimeout(timeoutDuplicadoRef.current);
+      }
+    };
+  }, []);
 
   const elegir = (opcion) => {
     onChange(opcion.id);
@@ -152,6 +176,68 @@ export default function SelectorConAlta({
       : v;
     setDatos((prev) => ({ ...prev, [name]: valorTransformado }));
     setFaltantes((prev) => ({ ...prev, [name]: false }));
+
+    // Verificar duplicados en tiempo real (con debounce) si hay función de verificación
+    if (onVerificarDuplicado && (name === "nombres" || name === "apellidos" || name === "fecha_nacimiento" || name === "sexo" || name === "cedula" || name === "documento_identidad")) {
+      if (timeoutDuplicadoRef.current) {
+        clearTimeout(timeoutDuplicadoRef.current);
+      }
+      timeoutDuplicadoRef.current = setTimeout(async () => {
+        const nuevosDatos = { ...datos, [name]: valorTransformado };
+        
+        // Detectar si es un representante (tiene campo cedula)
+        const esRepresentante = camposAlta.some(c => c.name === 'cedula');
+        
+        if (esRepresentante) {
+          // Para representantes, validar solo por cédula si está presente
+          const tieneCedula = nuevosDatos.cedula?.trim();
+          
+          if (tieneCedula && onVerificarDuplicado) {
+            try {
+              const resultado = await onVerificarDuplicado({ cedula: nuevosDatos.cedula });
+              if (resultado.existe) {
+                const nombre = resultado.representante
+                  ? `${resultado.representante.nombres} ${resultado.representante.apellidos}`
+                  : "este registro";
+                setAdvertenciaDuplicado(`⚠️ Ya existe un representante con esta cédula: ${nombre}. Considere usar el registro existente.`);
+              } else {
+                setAdvertenciaDuplicado("");
+              }
+            } catch {
+              setAdvertenciaDuplicado("");
+            }
+          } else {
+            setAdvertenciaDuplicado("");
+          }
+        } else {
+          // Para NNA, validar por nombres + apellidos + fecha_nacimiento + sexo
+          const tieneNombres = nuevosDatos.nombres?.trim();
+          const tieneApellidos = nuevosDatos.apellidos?.trim();
+          const tieneFechaNacimiento = nuevosDatos.fecha_nacimiento?.trim();
+          const tieneSexo = nuevosDatos.sexo?.trim();
+          
+          if (tieneNombres && tieneApellidos && tieneFechaNacimiento && tieneSexo && onVerificarDuplicado) {
+            try {
+              const resultado = await onVerificarDuplicado(nuevosDatos);
+              if (resultado.existe) {
+                const nombre = resultado.nna 
+                  ? `${resultado.nna.nombres} ${resultado.nna.apellidos}`
+                  : resultado.representante
+                    ? `${resultado.representante.nombres} ${resultado.representante.apellidos}`
+                    : "este registro";
+                setAdvertenciaDuplicado(`⚠️ Ya existe un registro con estos datos: ${nombre}. Considere usar el registro existente.`);
+              } else {
+                setAdvertenciaDuplicado("");
+              }
+            } catch {
+              setAdvertenciaDuplicado("");
+            }
+          } else {
+            setAdvertenciaDuplicado("");
+          }
+        }
+      }, 800); // 800ms debounce
+    }
   };
 
   // Tras crear el registro sí se limpia: el formulario ya cumplió su función.
@@ -160,6 +246,7 @@ export default function SelectorConAlta({
     setDatos(vacio(camposAlta));
     setFaltantes({});
     setErrorAlta("");
+    setAdvertenciaDuplicado("");
   };
 
   // Al replegar el panel se conserva lo escrito: cerrarlo por error no debe
@@ -167,6 +254,7 @@ export default function SelectorConAlta({
   const replegarAlta = () => {
     setAbierto(false);
     setErrorAlta("");
+    setAdvertenciaDuplicado("");
   };
 
   const guardar = async () => {
@@ -210,7 +298,6 @@ export default function SelectorConAlta({
       <label>{formatearLabel(label)}</label>
 
       <div
-        ref={contenedorRef}
         style={{ display: "flex", gap: "8px", alignItems: "stretch" }}
       >
         <div className="selector-busqueda">
@@ -256,7 +343,7 @@ export default function SelectorConAlta({
             <ul className="selector-lista">
               {coincidencias.length === 0 ? (
                 <li className="selector-vacio">
-                  Sin resultados para “{consulta}”.
+                  Sin resultados para "{consulta}".
                 </li>
               ) : (
                 coincidencias.map((opcion, i) => (
@@ -277,7 +364,7 @@ export default function SelectorConAlta({
               )}
 
               {totalCoincidencias > coincidencias.length && (
-                <li className="selector-conteo">
+                <li className="selector-conte">
                   Mostrando {coincidencias.length} de {totalCoincidencias}. Afine
                   la búsqueda para ver el resto.
                 </li>
@@ -290,7 +377,7 @@ export default function SelectorConAlta({
           type="button"
           className="btn-secondary"
           onClick={() => (abierto ? replegarAlta() : setAbierto(true))}
-          style={{ whiteSpace: "nowrap" }}
+          style={{ whiteSpace: "nowrap", minWidth: "120px" }}
         >
           {abierto ? "Cerrar" : textoAlta}
         </button>
@@ -315,6 +402,22 @@ export default function SelectorConAlta({
             gap: "10px",
           }}
         >
+          {advertenciaDuplicado && (
+            <div
+              style={{
+                gridColumn: "1 / -1",
+                padding: "8px 12px",
+                background: "#fff3cd",
+                border: "1px solid #ffc107",
+                borderRadius: "6px",
+                color: "#856404",
+                fontSize: "13px",
+              }}
+            >
+              {advertenciaDuplicado}
+            </div>
+          )}
+
           {camposAlta.map((campo) => (
             <div key={campo.name} className="campo">
               <label style={{ fontSize: "12px" }}>
