@@ -10,6 +10,7 @@ class Nna extends Model
     protected $table = 'nna';
 
     protected $fillable = [
+        'codigo_interno',
         'documento_identidad',
         'nombres',
         'apellidos',
@@ -25,6 +26,19 @@ class Nna extends Model
         // hora, y así <input type="date"> puede consumirla tal cual.
         'fecha_nacimiento' => 'date:Y-m-d',
     ];
+
+    protected $appends = [
+        'nombre_completo_nna',
+    ];
+
+    /**
+     * Nombre completo para uso en labels del sistema.
+     * Ejemplo: "JUAN PÉREZ"
+     */
+    public function getNombreCompletoNnaAttribute(): string
+    {
+        return trim("{$this->nombres} {$this->apellidos}");
+    }
 
     public function expedientes(): HasMany
     {

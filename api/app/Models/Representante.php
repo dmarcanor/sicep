@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Representante extends Model
 {
     protected $fillable = [
+        'codigo_interno',
         'cedula',
         'nombres',
         'apellidos',
