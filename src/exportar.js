@@ -24,7 +24,7 @@ const TEXTO_X = MARGEN + ANCHO_LOGO + 5;
 
 /** Dibuja la banda superior con el escudo y el título. Devuelve la Y donde seguir. */
 export function membretePDF(doc, titulo, subtitulo = "") {
-  doc.setFillColor(24, 48, 78);
+  doc.setFillColor(184, 212, 232); // #B8D4E8 - azul claro del sistema
   doc.rect(0, 0, 210, ALTO_BANDA, "F");
 
   doc.addImage(logo, "PNG", MARGEN, (ALTO_BANDA - ALTO_LOGO) / 2, ANCHO_LOGO, ALTO_LOGO);

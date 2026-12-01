@@ -168,6 +168,14 @@ export const api = {
     return handleResponse(response);
   },
 
+  async completarSetup() {
+    const response = await fetch(`${API_BASE}/setup/completar`, {
+      method: 'POST',
+      headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   async getInstitucion() {
     const response = await fetch(`${API_BASE}/institucion`, {
       headers: getHeaders(),
@@ -229,6 +237,22 @@ export const api = {
     return handleResponse(response);
   },
 
+  async verificarDuplicadoNna(data) {
+    const response = await fetch(`${API_BASE}/nna/verificar-duplicado`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  async getExpedientesAbiertosNna(nnaId) {
+    const response = await fetch(`${API_BASE}/nna/${nnaId}/expedientes-abiertos`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   async getRepresentantes(params = {}) {
     const queryString = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE}/representantes?${queryString}`, {
@@ -266,6 +290,15 @@ export const api = {
   async buscarRepresentantePorCedula(cedula) {
     const response = await fetch(`${API_BASE}/representantes/buscar/${cedula}`, {
       headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  async verificarDuplicadoRepresentante(data) {
+    const response = await fetch(`${API_BASE}/representantes/verificar-duplicado`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
     });
     return handleResponse(response);
   },
@@ -555,6 +588,30 @@ export const api = {
   async getReportes(params = {}) {
     const queryString = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE}/reportes?${queryString}`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  async getReportesPorEdad(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE}/reportes/por-edad?${queryString}`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  async getReportesComparativo(params) {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE}/reportes/comparativo?${queryString}`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  async getReportesTrimestralSector(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_BASE}/reportes/trimestral-sector?${queryString}`, {
       headers: getHeaders(),
     });
     return handleResponse(response);
