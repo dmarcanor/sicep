@@ -43,12 +43,14 @@ class ExpedienteController extends Controller
                   ->orWhereHas('nna', function ($n) use ($search) {
                       $n->where('nombres', 'like', "%{$search}%")
                         ->orWhere('apellidos', 'like', "%{$search}%")
+                        ->orWhere('codigo_interno', 'like', "%{$search}%")
                         ->orWhere('documento_identidad', 'like', "%{$search}%")
                         ->orWhereRaw("CONCAT(nombres, ' ', apellidos) like ?", ["%{$search}%"]);
                   })
                   ->orWhereHas('representante', function ($r) use ($search) {
                       $r->where('nombres', 'like', "%{$search}%")
                         ->orWhere('apellidos', 'like', "%{$search}%")
+                        ->orWhere('codigo_interno', 'like', "%{$search}%")
                         ->orWhere('cedula', 'like', "%{$search}%")
                         ->orWhereRaw("CONCAT(nombres, ' ', apellidos) like ?", ["%{$search}%"]);
                   });
@@ -89,12 +91,19 @@ class ExpedienteController extends Controller
             $expedientePrevio = $expedientesPrevios->first();
             $representantePrevio = $expedientePrevio->representante;
             
+            $identificadorNna = $nna->codigo_interno . ' - ' . $nna->nombres . ' ' . $nna->apellidos;
+            if ($nna->documento_identidad) {
+                $identificadorNna .= ' (documento: ' . $nna->documento_identidad . ')';
+            }
+            
+            $cedulaRep = $representantePrevio->cedula ?? 'No registrada';
+            
             throw ValidationException::withMessages([
                 'representante_id' => [
-                    "El NNA {$nna->nombres} {$nna->apellidos} (documento: {$nna->documento_identidad}) " .
+                    "El NNA {$identificadorNna} " .
                     "ya tiene expedientes registrados con un representante diferente. " .
                     "Representante actual en el sistema: {$representantePrevio->nombres} {$representantePrevio->apellidos} " .
-                    "(cédula: {$representantePrevio->cedula}). " .
+                    "(cédula: {$cedulaRep}). " .
                     "Por favor, utilice el mismo representante o cree un nuevo registro de NNA si corresponde."
                 ],
             ]);
