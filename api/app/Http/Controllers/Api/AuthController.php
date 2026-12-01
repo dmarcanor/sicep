@@ -259,6 +259,31 @@ class AuthController extends Controller
         return response()->json(['message' => 'Preguntas de seguridad configuradas correctamente']);
     }
 
+    /**
+     * Endpoint para completar el setup inicial del usuario.
+     * Se llama cuando el usuario cambia contraseña, establece PIN y configura preguntas
+     * por primera vez. Marca setup_completado como true.
+     */
+    public function completarSetup(Request $request)
+    {
+        $user = $request->user();
+
+        // Verificar que el usuario tenga todo lo necesario
+        if (!$user->pin_configurado || !$user->preguntas_configuradas) {
+            return response()->json([
+                'message' => 'Debe configurar PIN y preguntas de seguridad antes de completar el setup',
+                'pin_configurado' => $user->pin_configurado,
+                'preguntas_configuradas' => $user->preguntas_configuradas,
+            ], 422);
+        }
+
+        $user->update(['setup_completado' => true]);
+
+        $this->registrar($user->id, 'Setup inicial completado', $request, 'Exitoso', 'auth', ['setup_completado' => [false, true]]);
+
+        return response()->json(['message' => 'Setup inicial completado correctamente']);
+    }
+
     public function obtenerPreguntas(Request $request, $username)
     {
         $llave = 'preguntas:' . Str::lower($username) . '|' . $request->ip();
@@ -363,6 +388,7 @@ class AuthController extends Controller
             'position' => $user->position,
             'pin_configurado' => $user->pin_configurado,
             'preguntas_configuradas' => $user->preguntas_configuradas,
+            'setup_completado' => $user->setup_completado ?? false,
             'modulos' => Permisos::delRol($user->role),
         ];
     }
