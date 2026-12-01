@@ -256,7 +256,7 @@ export default function SolicitudArchivos() {
         cellPadding: 3,
       },
       headStyles: {
-        fillColor: [24, 48, 78],
+        fillColor: [184, 212, 232],
       },
     });
 
@@ -557,7 +557,7 @@ export default function SolicitudArchivos() {
             <p><b>Solicitud:</b> {ficha.id}</p>
             <p><b>Expediente:</b> {ficha.expediente}</p>
             <p><b>Caso:</b> {ficha.caso}</p>
-            <p><b>NNA:</b> {ficha.nna}</p>
+            <p><b>Niño/Niña/Adol. (NNA):</b> {ficha.nna}</p>
             <p><b>Representante:</b> {ficha.representante}</p>
           </div>
 
@@ -910,7 +910,7 @@ export default function SolicitudArchivos() {
             ) : (
               <div className="form-nuevo-expediente">
                 <div className="campo ">
-                  <label>NNA</label>
+                  <label>Niño/Niña/Adol. (NNA)</label>
                   <input
                     value={expedienteElegido?.nna_nombre || ""}
                     readOnly
