@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import DataTable from "react-data-table-component";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -67,6 +67,8 @@ export default function Expedientes() {
   const { executeWithPin, PinModalWrapper } = usePinAction();
   const [toast, setToast] = useState({ mensaje: "", tipo: "success", visible: false });
   const [confirmarModal, setConfirmarModal] = useState({ abierto: false, titulo: "", mensaje: "", tipo: "info", action: null });
+  const [expedientesAbiertosNna, setExpedientesAbiertosNna] = useState(null);
+  const timeoutExpedientesRef = useRef(null);
 
   // Suscribe el módulo a los ajustes: alertaLapso lee los umbrales de
   // Configuración → Sistema, y sin esto la columna seguía pintando los
@@ -208,7 +210,7 @@ export default function Expedientes() {
 
     autoTable(doc, {
       startY: inicioY,
-      head: [["Expediente", "Fecha", "NNA", "Representante", "Sector", "Estado", "Prioridad"]],
+      head: [["Expediente", "Fecha", "Niño/Niña/Adol. (NNA)", "Representante", "Sector", "Estado", "Prioridad"]],
       body: filasExportables().map((e) => [
         e.Expediente,
         e.Fecha,
@@ -223,7 +225,7 @@ export default function Expedientes() {
         cellPadding: 3,
       },
       headStyles: {
-        fillColor: [24, 48, 78],
+        fillColor: [184, 212, 232],
       },
     });
 
@@ -246,7 +248,7 @@ export default function Expedientes() {
       width: "120px",
     },
     {
-      name: "NNA",
+      name: "NNA (Nombre Completo)",
       selector: (r) => r.nna_nombre || "",
       sortable: true,
     },
@@ -508,7 +510,7 @@ export default function Expedientes() {
         cellPadding: 3,
       },
       headStyles: {
-        fillColor: [24, 48, 78],
+        fillColor: [184, 212, 232],
       },
     });
 
@@ -556,6 +558,46 @@ export default function Expedientes() {
     setRepresentantes((prev) => [...prev, creado]);
     return creado;
   };
+
+  const verificarDuplicadoNna = async (datos) => {
+    return api.verificarDuplicadoNna({
+      nombres: datos.nombres,
+      apellidos: datos.apellidos,
+      fecha_nacimiento: datos.fecha_nacimiento,
+      sexo: datos.sexo,
+    });
+  };
+
+  const verificarDuplicadoRepresentante = async (datos) => {
+    return api.verificarDuplicadoRepresentante({
+      nombres: datos.nombres,
+      apellidos: datos.apellidos,
+      cedula: datos.cedula || null,
+    });
+  };
+
+  // Cargar expedientes abiertos del NNA seleccionado
+  useEffect(() => {
+    if (timeoutExpedientesRef.current) clearTimeout(timeoutExpedientesRef.current);
+    
+    if (!nuevoExpediente.nna_id) {
+      setExpedientesAbiertosNna(null);
+      return;
+    }
+
+    timeoutExpedientesRef.current = setTimeout(async () => {
+      try {
+        const resultado = await api.getExpedientesAbiertosNna(nuevoExpediente.nna_id);
+        setExpedientesAbiertosNna(resultado);
+      } catch {
+        setExpedientesAbiertosNna(null);
+      }
+    }, 300);
+
+    return () => {
+      if (timeoutExpedientesRef.current) clearTimeout(timeoutExpedientesRef.current);
+    };
+  }, [nuevoExpediente.nna_id]);
 
   const validarNuevoExpediente = () => {
     const errores = {};
@@ -638,7 +680,7 @@ export default function Expedientes() {
           <div className="detalle-card">
             <h4>Resumen general</h4>
             <p><b>Expediente:</b> {ficha.codigo}</p>
-            <p><b>NNA:</b> {ficha.nna_nombre}</p>
+            <p><b>Niño, Niña o Adolescente (NNA):</b> {ficha.nna_nombre}</p>
             <p><b>Representante:</b> {ficha.representante_nombre}</p>
             <p><b>Sector:</b> {ficha.sector}</p>
           </div>
@@ -656,9 +698,21 @@ export default function Expedientes() {
                 disabled={cambiandoEstatus || esSecretaria}
                 onChange={(e) => cambiarEstatus(e.target.value)}
               >
-                {ESTATUS_EXPEDIENTE.map((estatus) => (
-                  <option key={estatus} value={estatus}>{estatus}</option>
-                ))}
+                {(() => {
+                  // Transiciones válidas según el estado actual
+                  const transiciones = {
+                    "Registrado": ["En revisión", "Observado"],
+                    "En revisión": ["Aprobado", "Observado"],
+                    "Observado": ["En revisión", "Aprobado"],
+                    "Aprobado": ["Cerrado"],
+                    "Cerrado": [],
+                  };
+                  const opciones = transiciones[ficha.estatus] || [];
+                  return [
+                    <option key={ficha.estatus} value={ficha.estatus}>{ficha.estatus}</option>,
+                    ...opciones.map(est => <option key={est} value={est}>{est}</option>)
+                  ];
+                })()}
               </select>
             </label>
 
@@ -773,6 +827,8 @@ export default function Expedientes() {
     }
 
     if (detalleVista === "espejo") {
+      const esExpedienteCerrado = ficha?.estatus === "Cerrado";
+      
       return (
         <div className="detalle-card">
           <h4>Espejo Digital</h4>
@@ -786,6 +842,8 @@ export default function Expedientes() {
             <button
               className="btn-secondary"
               onClick={() => cambiarEstatusFisico("En Despacho")}
+              disabled={!esExpedienteCerrado}
+              title={!esExpedienteCerrado ? "Disponible solo cuando el expediente está cerrado" : ""}
             >
               En Despacho
             </button>
@@ -793,6 +851,8 @@ export default function Expedientes() {
             <button
               className="btn-secondary"
               onClick={() => cambiarEstatusFisico("En Archivo Central")}
+              disabled={!esExpedienteCerrado}
+              title={!esExpedienteCerrado ? "Disponible solo cuando el expediente está cerrado" : ""}
             >
               En Archivo Central
             </button>
@@ -827,13 +887,6 @@ export default function Expedientes() {
             onClick={() => generarPlantilla("Citación")}
           >
             Generar Citación
-          </button>
-
-          <button
-            className="btn-secondary"
-            onClick={() => generarPlantilla("Medida")}
-          >
-            Generar Medida
           </button>
         </div>
 
@@ -1020,7 +1073,7 @@ export default function Expedientes() {
               </Campo>
 
               <SelectorConAlta
-                label="NNA *"
+                label="Niño, Niña o Adolescente (NNA) *"
                 value={nuevoExpediente.nna_id}
                 onChange={(id) =>
                   setNuevoExpediente((prev) => ({ ...prev, nna_id: id }))
@@ -1029,11 +1082,33 @@ export default function Expedientes() {
                 getEtiqueta={etiquetaNna}
                 camposAlta={CAMPOS_NNA}
                 onCrear={crearNna}
+                onVerificarDuplicado={verificarDuplicadoNna}
                 error={erroresNuevo.nna_id}
                 ayuda={AYUDAS_EXPEDIENTE.nna}
                 placeholder="Seleccione un NNA"
                 textoAlta="+ Nuevo NNA"
               />
+
+              {expedientesAbiertosNna && expedientesAbiertosNna.total > 0 && (
+                <div style={{
+                  gridColumn: "1 / -1",
+                  padding: "10px 14px",
+                  background: "#fff3cd",
+                  border: "1px solid #ffc107",
+                  borderRadius: "6px",
+                  color: "#856404",
+                  fontSize: "13px",
+                }}>
+                  <strong>⚠️ Este NNA tiene {expedientesAbiertosNna.total} expediente(s) abierto(s):</strong>
+                  <ul style={{ margin: "6px 0 0 20px", padding: 0 }}>
+                    {expedientesAbiertosNna.expedientes.map((exp) => (
+                      <li key={exp.id}>
+                        {exp.codigo} — {formatearFecha(exp.fecha)} — {exp.estatus} — Prioridad: {exp.prioridad}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <SelectorConAlta
                 label="Representante *"
@@ -1045,6 +1120,7 @@ export default function Expedientes() {
                 getEtiqueta={etiquetaRepresentante}
                 camposAlta={CAMPOS_REPRESENTANTE}
                 onCrear={crearRepresentante}
+                onVerificarDuplicado={verificarDuplicadoRepresentante}
                 error={erroresNuevo.representante_id}
                 ayuda={AYUDAS_EXPEDIENTE.representante}
                 placeholder="Seleccione un representante"
@@ -1141,7 +1217,7 @@ export default function Expedientes() {
 
             <div className="detalle-footer">
               <button className="btn-secondary" onClick={cerrarDetalle}>
-                Cerrar caso
+                Cerrar
               </button>
             </div>
           </div>
