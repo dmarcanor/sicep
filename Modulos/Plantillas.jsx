@@ -676,7 +676,7 @@ function generarPDFDocumento({ titulo, subtitulo, cuerpo, expediente, plantillaI
   const yFinal = escribirPDFPorBloques(doc, cuerpo || "", 14, trasMembrete + 17, 182, 5.9);
 
   const firmaY = Math.min(yFinal + 10, 260);
-  doc.setDrawColor(24, 48, 78);
+  doc.setDrawColor(184, 212, 232);
   doc.line(14, firmaY, 86, firmaY);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
@@ -716,7 +716,7 @@ function abrirVistaImpresion({ titulo, subtitulo, cuerpo, expediente, plantillaI
             line-height: 1.55;
           }
           .header {
-            background: #18304E;
+            background: #2457A6;
             color: white;
             padding: 14px 18px 12px;
             margin-bottom: 16px;
@@ -740,7 +740,7 @@ function abrirVistaImpresion({ titulo, subtitulo, cuerpo, expediente, plantillaI
           h1 {
             font-size: 18px;
             margin: 0 0 6px;
-            color: #18304E;
+            color: #2457A6;
           }
           .subtitulo {
             font-size: 12px;
@@ -765,7 +765,7 @@ function abrirVistaImpresion({ titulo, subtitulo, cuerpo, expediente, plantillaI
           .firma {
             margin-top: 26px;
             width: 42%;
-            border-top: 1px solid #18304E;
+            border-top: 1px solid #2457A6;
             padding-top: 5px;
             font-size: 11px;
             color: #52657b;
