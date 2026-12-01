@@ -128,3 +128,15 @@
   font-size: 0.85rem;
   max-width: 62ch;
 }
+
+.perfil-actions-bottom {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+}

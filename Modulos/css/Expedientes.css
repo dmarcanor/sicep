@@ -47,8 +47,9 @@
   }
   
   .chip.registrado{
-    background:#EAF2FF;
-    color:#2F6FDB;
+    background:#F5F5F5;
+    color:#666;
+    border:1px solid #DDD;
   }
   
   .chip.enrevision{
@@ -199,6 +200,18 @@
     background:#EEF4FB;
     color:var(--blue-2);
     border:1px solid #D6E1EC;
+  }
+
+  .btn-secondary:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    background:#F5F5F5;
+    color:#999;
+  }
+
+  .btn-secondary:disabled:hover{
+    background:#F5F5F5;
+    transform:none;
   }
   
   .btn-export{
@@ -652,6 +665,18 @@
     color:var(--blue-2);
     border:1px solid #D6E1EC;
   }
+
+  .btn-secondary:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    background:#F5F5F5;
+    color:#999;
+  }
+
+  .btn-secondary:disabled:hover{
+    background:#F5F5F5;
+    transform:none;
+  }
   
   .btn-export{
     height:36px;
@@ -687,9 +712,9 @@
   }
   
   .chip.registrado{
-    background:#EAF2FF;
-    color:#2457A6;
-    border-color:#CFE0FA;
+    background:#F5F5F5;
+    color:#666;
+    border:1px solid #DDD;
   }
   
   .chip.enrevision{
