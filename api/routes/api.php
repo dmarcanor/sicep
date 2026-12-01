@@ -52,6 +52,7 @@ Route::middleware(['auth:sanctum', 'role:administrador,supervisor,consejero'])->
     Route::middleware('verify.pin')->put('/profile', [AuthController::class, 'updateProfile']);
     Route::middleware('verify.pin')->post('/me/password', [AuthController::class, 'changePassword']);
     Route::middleware('verify.pin')->post('/preguntas/configurar', [AuthController::class, 'configurarPreguntas']);
+    Route::post('/setup/completar', [AuthController::class, 'completarSetup']);
 
     Route::middleware('permiso:principal')->get('/panel', [PanelController::class, 'index']);
 
@@ -59,6 +60,8 @@ Route::middleware(['auth:sanctum', 'role:administrador,supervisor,consejero'])->
     Route::middleware('permiso:nna')->group(function () {
         Route::get('/nna', [NnaController::class, 'index']);
         Route::get('/nna/verificar/{documento}', [NnaController::class, 'verificarDocumento']);
+        Route::post('/nna/verificar-duplicado', [NnaController::class, 'verificarDuplicado']);
+        Route::get('/nna/{nna}/expedientes-abiertos', [NnaController::class, 'expedientesAbiertos']);
         Route::get('/nna/{nna}', [NnaController::class, 'show']);
 
         Route::middleware('verify.pin')->group(function () {
@@ -70,6 +73,7 @@ Route::middleware(['auth:sanctum', 'role:administrador,supervisor,consejero'])->
     Route::middleware('permiso:representantes')->group(function () {
         Route::get('/representantes', [RepresentanteController::class, 'index']);
         Route::get('/representantes/buscar/{cedula}', [RepresentanteController::class, 'buscarPorCedula']);
+        Route::post('/representantes/verificar-duplicado', [RepresentanteController::class, 'verificarDuplicado']);
         Route::get('/representantes/{representante}', [RepresentanteController::class, 'show']);
 
         Route::middleware('verify.pin')->group(function () {
@@ -140,7 +144,12 @@ Route::middleware(['auth:sanctum', 'role:administrador,supervisor,consejero'])->
         Route::get('/historial/exportar', [HistorialController::class, 'exportar']);
         Route::get('/historial/registro/{tipo}/{id}', [HistorialController::class, 'porRegistro']);
     });
-    Route::middleware('permiso:reportes')->get('/reportes', [ReporteController::class, 'index']);
+    Route::middleware('permiso:reportes')->group(function () {
+        Route::get('/reportes', [ReporteController::class, 'index']);
+        Route::get('/reportes/por-edad', [ReporteController::class, 'porEdad']);
+        Route::get('/reportes/comparativo', [ReporteController::class, 'comparativo']);
+        Route::get('/reportes/trimestral-sector', [ReporteController::class, 'trimestralSector']);
+    });
 
     Route::middleware('permiso:usuarios')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index']);
