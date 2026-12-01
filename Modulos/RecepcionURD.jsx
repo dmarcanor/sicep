@@ -54,18 +54,18 @@ export default function RecepcionURD() {
 
     if (!id) return;
 
-    const nna = nnas.find((n) => n.id === id);
-    if (!nna?.documento_identidad) return;
-
     try {
-      const resultado = await api.verificarDocumentoNna(nna.documento_identidad);
+      const resultado = await api.getExpedientesAbiertosNna(id);
 
-      if (resultado?.tiene_historial) {
-        setReincidencia(resultado);
+      if (resultado?.total > 0) {
+        setReincidencia({
+          tiene_historial: true,
+          cantidad_expedientes: resultado.total,
+        });
         setMostrarModal(true);
       }
     } catch (error) {
-      console.error("Error verificando reincidencia:", error);
+      console.error("Error verificando expedientes del NNA:", error);
     }
   };
 
@@ -87,10 +87,27 @@ export default function RecepcionURD() {
     return creado;
   };
 
+  const verificarDuplicadoNna = async (datos) => {
+    return api.verificarDuplicadoNna({
+      nombres: datos.nombres,
+      apellidos: datos.apellidos,
+      fecha_nacimiento: datos.fecha_nacimiento,
+      sexo: datos.sexo,
+    });
+  };
+
+  const verificarDuplicadoRepresentante = async (datos) => {
+    return api.verificarDuplicadoRepresentante({
+      nombres: datos.nombres,
+      apellidos: datos.apellidos,
+      cedula: datos.cedula || null,
+    });
+  };
+
   const validar = () => {
     const nuevosErrores = {};
 
-    if (!formulario.nna_id) nuevosErrores.nna_id = "Seleccione el NNA.";
+    if (!formulario.nna_id) nuevosErrores.nna_id = "Seleccione el Niño, Niña o Adolescente.";
     if (!formulario.representante_id)
       nuevosErrores.representante_id = "Seleccione el representante.";
     if (!formulario.fecha) {
@@ -237,13 +254,14 @@ export default function RecepcionURD() {
 
           <div className="recepcion-form">
             <SelectorConAlta
-              label="NNA *"
+              label="Niño, Niña o Adolescente (NNA) *"
               value={formulario.nna_id}
               onChange={seleccionarNna}
               opciones={nnas}
               getEtiqueta={etiquetaNna}
               camposAlta={CAMPOS_NNA}
               onCrear={crearNna}
+              onVerificarDuplicado={verificarDuplicadoNna}
               error={errores.nna_id}
                 ayuda={AYUDAS_EXPEDIENTE.nna}
               placeholder="Seleccione un NNA"
@@ -266,6 +284,7 @@ export default function RecepcionURD() {
               getEtiqueta={etiquetaRepresentante}
               camposAlta={CAMPOS_REPRESENTANTE}
               onCrear={crearRepresentante}
+              onVerificarDuplicado={verificarDuplicadoRepresentante}
               error={errores.representante_id}
                 ayuda={AYUDAS_EXPEDIENTE.representante}
               placeholder="Seleccione un representante"
