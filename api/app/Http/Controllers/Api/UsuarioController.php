@@ -52,9 +52,6 @@ class UsuarioController extends Controller
             'display_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
             'position' => 'nullable|string|max:255',
-            'preguntas' => 'required|array|min:2|max:2',
-            'preguntas.*.pregunta' => 'required|string',
-            'preguntas.*.respuesta' => 'required|string|min:1',
         ]);
 
         $user = User::create([
@@ -70,15 +67,6 @@ class UsuarioController extends Controller
             'position' => $request->position,
             'active' => true,
         ]);
-
-        // Crear preguntas de seguridad
-        foreach ($request->preguntas as $pregunta) {
-            $user->preguntasSeguridad()->create([
-                'pregunta' => $pregunta['pregunta'],
-                'respuesta' => Hash::make(\Illuminate\Support\Str::lower(trim($pregunta['respuesta']))),
-            ]);
-        }
-        $user->update(['preguntas_configuradas' => true]);
 
         Auditoria::registrar(
             $request,
