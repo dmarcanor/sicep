@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Representante;
+use App\Support\CodigoInterno;
 use Illuminate\Database\Seeder;
 
 class RepresentanteSeeder extends Seeder
@@ -163,6 +164,7 @@ class RepresentanteSeeder extends Seeder
         ];
 
         foreach ($representantes as $representante) {
+            $representante['codigo_interno'] = CodigoInterno::generar('representantes', 'REP-');
             Representante::firstOrCreate(
                 ['cedula' => $representante['cedula']],
                 $representante

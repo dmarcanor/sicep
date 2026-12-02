@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Nna;
+use App\Support\CodigoInterno;
 use Illuminate\Database\Seeder;
 
 class NnaSeeder extends Seeder
@@ -133,6 +134,7 @@ class NnaSeeder extends Seeder
         ];
 
         foreach ($nnas as $nna) {
+            $nna['codigo_interno'] = CodigoInterno::generar('nna', 'NNA-');
             Nna::firstOrCreate(
                 ['documento_identidad' => $nna['documento_identidad']],
                 $nna
