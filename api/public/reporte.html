@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Cambios - Segunda Ronda de Feedback</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 15mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #333;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 10mm;
+      background: #fff;
+    }
+
+    /* Encabezado */
+    .report-header {
+      text-align: center;
+      border-bottom: 3px solid #2457A6;
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+    .report-header h1 {
+      color: #18304E;
+      font-size: 22pt;
+      margin: 0 0 5px;
+    }
+    .report-header .subtitle {
+      color: #666;
+      font-size: 12pt;
+      margin: 0;
+    }
+    .report-header .date {
+      color: #999;
+      font-size: 10pt;
+      margin-top: 8px;
+    }
+
+    /* Secciones */
+    h2 {
+      color: #2457A6;
+      font-size: 16pt;
+      margin-top: 30px;
+      border-bottom: 2px solid #EAF3FF;
+      padding-bottom: 6px;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #2F80ED;
+      font-size: 13pt;
+      margin-top: 20px;
+      page-break-after: avoid;
+    }
+
+    strong {
+      color: #18304E;
+    }
+
+    /* Estado badges */
+    .badge-done {
+      display: inline-block;
+      background: #E7F7EF;
+      color: #1F8A4C;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 9pt;
+      font-weight: bold;
+    }
+    .badge-pending {
+      display: inline-block;
+      background: #FFF5E3;
+      color: #A86B00;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 9pt;
+      font-weight: bold;
+    }
+    .badge-query {
+      display: inline-block;
+      background: #EAF3FF;
+      color: #2457A6;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 9pt;
+      font-weight: bold;
+    }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #2457A6;
+      color: white;
+      font-weight: bold;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    /* Código */
+    code {
+      background-color: #f4f4f4;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 10pt;
+    }
+
+    /* Separadores */
+    hr {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin: 25px 0;
+    }
+
+    /* Listas */
+    ul, ol {
+      margin-left: 20px;
+      padding-left: 0;
+    }
+    li {
+      margin: 4px 0;
+    }
+
+    /* Bloques de archivos */
+    .file-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      font-size: 10pt;
+    }
+    .file-block strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Bloques de cambio */
+    .change-item {
+      margin: 12px 0;
+      padding-left: 12px;
+      border-left: 3px solid #2457A6;
+    }
+    .change-item.pending {
+      border-left-color: #A86B00;
+    }
+    .change-item.query {
+      border-left-color: #2F80ED;
+    }
+
+    /* Footer */
+    .report-footer {
+      margin-top: 40px;
+      padding-top: 15px;
+      border-top: 2px solid #EAF3FF;
+      text-align: center;
+      color: #999;
+      font-size: 9pt;
+    }
+
+    /* Impresión */
+    @media print {
+      body {
+        padding: 0;
+        margin: 0;
+      }
+      h2, h3 {
+        page-break-after: avoid;
+      }
+      table, .change-item {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <div class="report-header">
+    <h1>Reporte de Cambios</h1>
+    <p class="subtitle">Segunda Ronda de Feedback — SICEP</p>
+    <p class="date">29 de noviembre de 2026</p>
+  </div>
+
+  <!-- Resumen -->
+  <h2>📊 Resumen de Implementación</h2>
+  <table>
+    <tr>
+      <th>Estado</th>
+      <th>Cantidad</th>
+      <th>Puntos</th>
+    </tr>
+    <tr>
+      <td><span class="badge-done">✅ Implementados</span></td>
+      <td>12</td>
+      <td>1, 4, 5, 6, 7, 10, 11, 13, 17, 18, 19, 21</td>
+    </tr>
+    <tr>
+      <td><span class="badge-pending">⏳ Pendientes</span></td>
+      <td>7</td>
+      <td>3+27, 8, 9, 14, 23, 24, 29</td>
+    </tr>
+    <tr>
+      <td><span class="badge-query">❓ Consultas</span></td>
+      <td>9</td>
+      <td>2, 12, 15, 16, 20, 22, 25, 26, 28</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <!-- Cambios Implementados -->
+  <h2>✅ Cambios Implementados</h2>
+
+  <div class="change-item">
+    <h3>Punto 1: Mostrar nombre del usuario en el header</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>Modulos/SistemaInstitucional.jsx</code>
+    </div>
+    <p>Agregado un tercer chip en el header que muestra el nombre completo del usuario activo (<code>usuario.display_name || usuario.name</code>), junto al rol y al módulo activo.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 4: Todo en MAYÚSCULAS</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Perfil.jsx</code>, <code>Modulos/Usuarios.jsx</code>, <code>Modulos/Nna.jsx</code>
+    </div>
+    <p>Implementado en campos de texto (nombres, apellidos, etc.). Excluye campos email y password. Se usa <code>.toUpperCase()</code> y la helper <code>textoSoloLetras()</code>.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 5: Validación en tiempo real de email</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Perfil.jsx</code>, <code>Modulos/Usuarios.jsx</code>
+    </div>
+    <p>Agregado <code>onBlur</code> con validación de formato email. Muestra mensaje de error inmediato debajo del campo cuando el formato es inválido.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 6: Botones de Guardar cambios en Perfil movidos abajo</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Perfil.jsx</code>, <code>Modulos/css/Perfil.css</code>
+    </div>
+    <p>Movidos los botones "Restablecer" y "Guardar cambios" al final del formulario. Agregado estilo CSS <code>.perfil-actions-bottom</code>.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 7: No aceptar números en campos de texto</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Usuarios.jsx</code>, <code>Modulos/Nna.jsx</code>, <code>src/validaciones.js</code> (nuevo)
+    </div>
+    <p>Creado helper <code>textoSoloLetras()</code> que bloquea números y convierte a mayúsculas. Aplicado en campos de nombres y apellidos.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 10: Renombrar "Cerrar caso" a "Cerrar"</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>Modulos/Expedientes.jsx</code>
+    </div>
+    <p>Cambiado el texto del botón de "Cerrar caso" a "Cerrar". El botón solo cierra el modal, NO cierra el expediente.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 11: Restringir transiciones de estado</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>Modulos/Expedientes.jsx</code>
+    </div>
+    <p>Implementadas transiciones válidas:</p>
+    <table>
+      <tr><th>Estado actual</th><th>Transiciones permitidas</th></tr>
+      <tr><td>Registrado</td><td>En revisión, Observado</td></tr>
+      <tr><td>En revisión</td><td>Aprobado, Observado</td></tr>
+      <tr><td>Observado</td><td>En revisión, Aprobado</td></tr>
+      <tr><td>Aprobado</td><td>Cerrado</td></tr>
+      <tr><td>Cerrado</td><td>(sin transiciones)</td></tr>
+    </table>
+    <p>El select de estatus solo muestra las opciones válidas según el estado actual del expediente.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 13: Botones de Espejo Digital inhabilitados hasta estado Cerrado</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Expedientes.jsx</code>, <code>Modulos/css/Expedientes.css</code>
+    </div>
+    <p>Botones "En Despacho" y "En Archivo Central" se deshabilitan si el expediente no está en estado "Cerrado". Agregado estilo CSS para botones deshabilitados.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 17: Eliminar "Generar Medida"</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>Modulos/Expedientes.jsx</code>
+    </div>
+    <p>Eliminado botón "Generar Medida". Solo queda "Generar Citación" en la pestaña de Plantillas del detalle de expedientes.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 18: Selector sin redimensionamiento</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>componentes/SelectorConAlta.jsx</code>
+    </div>
+    <p>Agregado <code>minWidth: "120px"</code> al botón "+ Nuevo" para evitar que se redimensione al cambiar entre "+ Nuevo NNA" y "Cerrar", eliminando clicks accidentales.</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 19: Fecha de nacimiento ≤ 18 años en módulo NNA</h3>
+    <div class="file-block">
+      <strong>Archivos:</strong> <code>Modulos/Nna.jsx</code>, <code>src/validaciones.js</code>
+    </div>
+    <p>Agregado <code>fechaMaximaNacimiento()</code> helper. El input de fecha tiene atributo <code>max</code> con la fecha máxima (hace 18 años). Validación rechaza mayores de 18 años. Mensaje de ayuda: "Solo se permiten menores de 18 años".</p>
+  </div>
+
+  <div class="change-item">
+    <h3>Punto 21: Estilo del chip "Registrado" no parece botón</h3>
+    <div class="file-block">
+      <strong>Archivo:</strong> <code>Modulos/css/Expedientes.css</code>
+    </div>
+    <p>Cambiado color de fondo a gris claro (<code>#F5F5F5</code>), color de texto a gris (<code>#666</code>), y agregado borde gris claro. Ya no se confunde con un botón.</p>
+  </div>
+
+  <hr>
+
+  <!-- Consultas Pendientes -->
+  <h2>❓ Consultas Pendientes con la Clienta</h2>
+
+  <div class="change-item query">
+    <h3>Punto 2: Nombre del módulo centrado</h3>
+    <p>El nombre del módulo <strong>ya está centrado</strong> en el header (dentro del chip). <strong>¿Qué cambio específico se necesita?</strong> ¿Se refiere a otra posición o tamaño?</p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 12: Texto "En despacho" no se entiende</h3>
+    <p><strong>¿Qué nombres prefiere la clienta para los estados físicos del expediente?</strong></p>
+    <ul>
+      <li>Opción actual: "En Despacho" / "En Archivo Central"</li>
+      <li>Sugerencia 1: "En trámite" / "Archivado"</li>
+      <li>Sugerencia 2: "En oficina" / "En archivo"</li>
+    </ul>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 15: Plantillas más compactas</h3>
+    <p><strong>¿Qué aspectos específicos de las plantillas deben ser más compactos?</strong> ¿El formulario, la vista previa, o ambos?</p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 16: Membrete en 2 líneas</h3>
+    <p><strong>Confirmar:</strong> ¿Se refiere al membrete en los PDFs generados? <strong>¿Qué texto debe aparecer en las 2 líneas?</strong></p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 20: Resumen de datos antes de confirmar</h3>
+    <p><strong>¿Se refiere a una pantalla de confirmación intermedia</strong> con resumen de datos antes de guardar? <strong>¿O es suficiente con mejorar el modal de confirmación actual?</strong></p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 22: Texto explicativo en Asignación de Casos</h3>
+    <p><strong>¿Qué texto específico señala la clienta como poco claro?</strong> ¿El texto descriptivo del módulo o algún campo específico? No se identificó el texto "domicilio" ni "sistema operativo" al que se refiere.</p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 25: Casos antiguos deben aparecer cerrados</h3>
+    <p>Hay una <strong>inconsistencia</strong> con el sistema actual:</p>
+    <ul>
+      <li>Sistema actual: semáforo verde (&lt;21 días), amarillo (21-24 días), rojo (&gt;25 días)</li>
+      <li>Solicitud: cerrar automáticamente casos con más de 7 días</li>
+      <li><strong>Problema:</strong> Si se cierra un caso a los 7 días, el semáforo mostraría verde, lo cual es confuso</li>
+    </ul>
+    <p><strong>¿Se necesita cambiar el umbral de 7 días? ¿O solo cambiar la visualización para que no muestre la alerta de días en casos cerrados?</strong></p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 26: Advertencia a los 7 días y notificación al administrador</h3>
+    <p>Depende de la resolución del punto 25. <strong>¿Qué tipo de notificación?</strong> ¿Banner en Panel Principal? ¿Email? ¿Ambos? ¿La advertencia debe ser clickeable para ir al expediente?</p>
+  </div>
+
+  <div class="change-item query">
+    <h3>Punto 28: Cargo en lugar de Rol</h3>
+    <p>El campo "cargo" es de texto libre, lo que hace <strong>imposible mapear automáticamente</strong> a roles del sistema. Opciones:</p>
+    <ol>
+      <li>Crear select de cargos predefinidos (Presidente, Secretario, Consejero)</li>
+      <li>Mantener el rol pero con nombres más amigables</li>
+      <li><strong>¿Qué cargos específicos usa la institución?</strong></li>
+    </ol>
+  </div>
+
+  <hr>
+
+  <!-- Pendientes de Implementación -->
+  <h2>⏳ Pendientes de Implementación</h2>
+  <p><em>Requieren resolución de consultas previas o cambios más complejos.</em></p>
+
+  <table>
+    <tr>
+      <th>Puntos</th>
+      <th>Descripción</th>
+      <th>Complejidad</th>
+    </tr>
+    <tr>
+      <td><strong>3 + 27</strong></td>
+      <td>Primer login obligatorio: usuario nuevo debe cambiar contraseña, establecer PIN y configurar preguntas de seguridad. Las preguntas las configura el usuario, no el administrador.</td>
+      <td>Alta (requiere backend)</td>
+    </tr>
+    <tr>
+      <td><strong>8</strong></td>
+      <td>Botón de "ojo" (👁️) en la tabla de Panel Principal para ver detalles del expediente</td>
+      <td>Media</td>
+    </tr>
+    <tr>
+      <td><strong>9</strong></td>
+      <td>Modal de detalle en Panel Principal debe ser igual a la del módulo de Expedientes (completa con tabs)</td>
+      <td>Media-Alta (requiere refactor)</td>
+    </tr>
+    <tr>
+      <td><strong>14</strong></td>
+      <td>Colores de PDFs deben usar el color del tema del sistema en lugar de <code>#18304E</code></td>
+      <td>Baja</td>
+    </tr>
+    <tr>
+      <td><strong>23</strong></td>
+      <td>Leyenda "* Campo obligatorio" debajo de los asteriscos en todos los formularios</td>
+      <td>Baja</td>
+    </tr>
+    <tr>
+      <td><strong>24</strong></td>
+      <td>Gráficas estadísticas en Panel Principal al hacer click en las StatCards</td>
+      <td>Media (requiere recharts)</td>
+    </tr>
+    <tr>
+      <td><strong>29</strong></td>
+      <td>Botón de ojo (👁️) para ver/ocultar contraseña en todos los campos de password</td>
+      <td>Baja</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <!-- Archivos modificados -->
+  <h2>📁 Archivos Creados/Modificados</h2>
+
+  <h3>Nuevos:</h3>
+  <div class="file-block">
+    <code>src/validaciones.js</code> — Helpers de validación y formato (bloquearNumeros, bloquearLetras, convertirMayusculas, textoSoloLetras, validarEmail, fechaMaximaNacimiento)
+  </div>
+
+  <h3>Modificados:</h3>
+  <table>
+    <tr>
+      <th>Archivo</th>
+      <th>Cambios</th>
+    </tr>
+    <tr>
+      <td><code>Modulos/SistemaInstitucional.jsx</code></td>
+      <td>Header con nombre de usuario</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/Perfil.jsx</code></td>
+      <td>Botones abajo, mayúsculas, validación email</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/css/Perfil.css</code></td>
+      <td>Estilo para botones abajo</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/Usuarios.jsx</code></td>
+      <td>Validación email, bloqueo números en nombres</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/Nna.jsx</code></td>
+      <td>Fecha ≤ 18 años, bloqueo números en nombres</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/Expedientes.jsx</code></td>
+      <td>Transiciones de estado, botón "Cerrar", botones Espejo Digital, eliminar Generar Medida</td>
+    </tr>
+    <tr>
+      <td><code>Modulos/css/Expedientes.css</code></td>
+      <td>Estilo chip registrado, botones deshabilitados</td>
+    </tr>
+    <tr>
+      <td><code>componentes/SelectorConAlta.jsx</code></td>
+      <td>Botón con ancho fijo</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <!-- Próximos pasos -->
+  <h2>🚀 Próximos Pasos Recomendados</h2>
+  <ol>
+    <li><strong>Resolver consultas pendientes</strong> con la clienta antes de continuar</li>
+    <li><strong>Implementar primer login obligatorio</strong> (puntos 3+27) — Requiere cambios en backend</li>
+    <li><strong>Implementar modal de detalle en Panel Principal</strong> (puntos 8+9) — Requiere refactor de componentes</li>
+    <li><strong>Ajustar colores de PDFs</strong> (punto 14) — Requiere revisión de todos los generadores PDF</li>
+    <li><strong>Agregar gráficas en Panel Principal</strong> (punto 24) — Requiere integración con recharts</li>
+    <li><strong>Implementar toggle de contraseña</strong> (punto 29) — Requiere componente UI</li>
+  </ol>
+
+  <!-- Footer -->
+  <div class="report-footer">
+    <p>SICEP — Sistema de Gestión de Expedientes</p>
+    <p>Generado el 29 de noviembre de 2026</p>
+  </div>
+
+</body>
+</html>

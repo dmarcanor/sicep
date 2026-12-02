@@ -224,9 +224,16 @@ export default function SistemaInstitucional() {
     api.getMe().then((user) => {
       setUsuario(user);
       setModulos(user.modulos ?? []);
-      setVista("app");
+      setPinConfigurado(user.pin_configurado);
       setModuloActivo("principal");
       cargarInstitucion();
+      
+      // Verificar si el usuario necesita completar el setup inicial
+      if (!user.setup_completado) {
+        setMostrarSetup(true);
+      }
+      
+      setVista("app");
     }).catch(() => {
       localStorage.removeItem("sicep_user");
     });

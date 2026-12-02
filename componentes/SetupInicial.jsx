@@ -97,7 +97,7 @@ export default function SetupInicial({ onComplete }) {
     setError("");
     setCargando(true);
     try {
-      await api.changePassword(passwordActual, passwordNueva);
+      await api.setupCambiarPassword(passwordActual, passwordNueva);
       setPaso(2);
     } catch (err) {
       setError(err.message || "Error al cambiar la contraseña");

@@ -159,6 +159,15 @@ export const api = {
     return handleResponse(response);
   },
 
+  async setupCambiarPassword(passwordActual, passwordNueva) {
+    const response = await fetch(`${API_BASE}/setup/cambiar-password`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ password_actual: passwordActual, password_nuevo: passwordNueva }),
+    });
+    return handleResponse(response);
+  },
+
   async changePin(pinActual, pinNuevo) {
     const response = await fetch(`${API_BASE}/pin/change`, {
       method: 'POST',

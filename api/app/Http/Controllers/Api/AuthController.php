@@ -201,6 +201,28 @@ class AuthController extends Controller
         return response()->json(['message' => 'Contraseña actualizada correctamente']);
     }
 
+    public function setupCambiarPassword(Request $request)
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'password_actual' => 'required|string',
+            'password_nuevo' => ['required', 'string', 'min:8', new PasswordAlfanumerica($user->username)],
+        ]);
+
+        if (!Hash::check($request->password_actual, $user->password)) {
+            return response()->json([
+                'message' => 'La contraseña actual es incorrecta',
+            ], 422);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password_nuevo),
+        ]);
+
+        return response()->json(['message' => 'Contraseña actualizada correctamente']);
+    }
+
     public function changePin(Request $request)
     {
         $request->validate([
