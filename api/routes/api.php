@@ -54,6 +54,7 @@ Route::middleware(['auth:sanctum', 'role:administrador,supervisor,consejero'])->
     Route::middleware('verify.pin')->post('/preguntas/configurar', [AuthController::class, 'configurarPreguntas']);
     Route::post('/setup/completar', [AuthController::class, 'completarSetup']);
     Route::post('/setup/cambiar-password', [AuthController::class, 'setupCambiarPassword']);
+    Route::post('/setup/configurar-preguntas', [AuthController::class, 'setupConfigurarPreguntas']);
 
     Route::middleware('permiso:principal')->get('/panel', [PanelController::class, 'index']);
 

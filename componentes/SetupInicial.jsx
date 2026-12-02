@@ -125,7 +125,7 @@ export default function SetupInicial({ onComplete }) {
     setError("");
     setCargando(true);
     try {
-      await api.configurarPreguntas(preguntas);
+      await api.setupConfigurarPreguntas(preguntas);
       await api.completarSetup();
       onComplete();
     } catch (err) {

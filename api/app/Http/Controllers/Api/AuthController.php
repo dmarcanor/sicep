@@ -281,6 +281,34 @@ class AuthController extends Controller
         return response()->json(['message' => 'Preguntas de seguridad configuradas correctamente']);
     }
 
+    public function setupConfigurarPreguntas(Request $request)
+    {
+        $request->validate([
+            'preguntas' => 'required|array|min:2|max:3',
+            'preguntas.*.pregunta' => 'required|string',
+            'preguntas.*.respuesta' => 'required|string|min:1',
+        ]);
+
+        $user = $request->user();
+
+        // Eliminar preguntas anteriores si existen
+        $user->preguntasSeguridad()->delete();
+
+        // Crear nuevas preguntas con respuestas hasheadas
+        foreach ($request->preguntas as $pregunta) {
+            PreguntaSeguridad::create([
+                'user_id' => $user->id,
+                'pregunta' => $pregunta['pregunta'],
+                'respuesta' => Hash::make(Str::lower(trim($pregunta['respuesta']))),
+            ]);
+        }
+
+        // Marcar como configuradas
+        $user->update(['preguntas_configuradas' => true]);
+
+        return response()->json(['message' => 'Preguntas de seguridad configuradas correctamente']);
+    }
+
     /**
      * Endpoint para completar el setup inicial del usuario.
      * Se llama cuando el usuario cambia contraseña, establece PIN y configura preguntas

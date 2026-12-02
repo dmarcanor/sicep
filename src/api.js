@@ -168,6 +168,15 @@ export const api = {
     return handleResponse(response);
   },
 
+  async setupConfigurarPreguntas(preguntas) {
+    const response = await fetch(`${API_BASE}/setup/configurar-preguntas`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ preguntas }),
+    });
+    return handleResponse(response);
+  },
+
   async changePin(pinActual, pinNuevo) {
     const response = await fetch(`${API_BASE}/pin/change`, {
       method: 'POST',
