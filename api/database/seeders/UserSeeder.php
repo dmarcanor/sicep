@@ -32,6 +32,8 @@ class UserSeeder extends Seeder
                     'active' => true,
                     'pin' => Hash::make('1234'),
                     'pin_configurado' => true,
+                    'preguntas_configuradas' => true,
+                    'setup_completado' => true,
                 ]
             );
         }
