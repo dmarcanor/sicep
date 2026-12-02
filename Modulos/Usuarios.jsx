@@ -4,6 +4,7 @@ import { api } from "../src/api";
 import { usePinAction } from "../src/hooks/usePinAction";
 import Campo from "../componentes/Campo";
 import { EntradaDigitos, EntradaTelefono } from "../componentes/entradas";
+import PasswordInput from "../componentes/PasswordInput";
 import { useBusquedaDiferida } from "../src/hooks/useBusquedaDiferida";
 
 const formVacio = {
@@ -91,7 +92,7 @@ export default function Usuarios() {
   };
 
   const abrirEdicion = async (usuario) => {
-    setForm({ ...usuario, password: "", pin: "", preguntas: formVacio.preguntas.map(p => ({...p})) });
+    setForm({ ...usuario, password: "", pin: "" });
     setErrores({});
     setMostrarModal(true);
   };
@@ -402,9 +403,8 @@ export default function Usuarios() {
                 ayuda={form.id ? "Déjela vacía para no cambiarla. Mínimo 8 caracteres, con letras y números." : AYUDAS.password}
                 error={errores.password}
               >
-                <input
+                <PasswordInput
                   name="password"
-                  type="password"
                   value={form.password}
                   onChange={actualizarForm}
                   className={errores.password ? "error" : ""}
